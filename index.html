@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bonfire Food Court – Where Every Bite Ignites</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fire: #ff6b1a;
+    --ember: #ff3c00;
+    --gold: #c9963a;
+    --gold-light: #f0c060;
+    --cream: #f5e6c8;
+    --bg: #080603;
+    --bg2: #100c06;
+    --bg3: #1a1208;
+    --text: #e8d5b0;
+    --muted: #8a7258;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 10px; }
+
+  /* ─── CANVAS ─── */
+  #emberCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 60px;
+    background: linear-gradient(to bottom, rgba(8,6,3,0.95), transparent);
+    transition: background 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(8,6,3,0.97);
+    border-bottom: 1px solid rgba(201,150,58,0.2);
+    backdrop-filter: blur(10px);
+  }
+  .nav-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem;
+    color: var(--gold-light);
+    letter-spacing: 2px;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--fire); }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 0.78rem;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    font-weight: 700;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--fire);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold-light); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    background: var(--fire);
+    color: #fff !important;
+    padding: 10px 24px;
+    border-radius: 2px;
+    letter-spacing: 2px;
+  }
+  .nav-cta::after { display: none !important; }
+  .nav-cta:hover { background: var(--ember) !important; color: #fff !important; }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; z-index: 1001; }
+  .hamburger span { display: block; width: 28px; height: 2px; background: var(--gold-light); transition: 0.3s; }
+
+  /* ─── HERO ─── */
+  #hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    z-index: 1;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 60% at 50% 70%, rgba(255,107,26,0.18) 0%, rgba(201,150,58,0.06) 40%, transparent 70%),
+                radial-gradient(ellipse 100% 80% at 50% 100%, rgba(255,60,0,0.15) 0%, transparent 60%);
+  }
+  .hero-glow {
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(255,107,26,0.25) 0%, transparent 70%);
+    filter: blur(40px);
+    animation: glowPulse 3s ease-in-out infinite;
+  }
+  @keyframes glowPulse {
+    0%,100% { opacity: 0.7; transform: translateX(-50%) scaleX(1); }
+    50% { opacity: 1; transform: translateX(-50%) scaleX(1.15); }
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    text-align: center;
+    padding: 0 20px;
+  }
+  .hero-badge {
+    display: inline-block;
+    font-family: 'Cinzel', serif;
+    font-size: 0.68rem;
+    letter-spacing: 5px;
+    color: var(--gold);
+    text-transform: uppercase;
+    border: 1px solid rgba(201,150,58,0.4);
+    padding: 7px 20px;
+    margin-bottom: 32px;
+    animation: fadeUp 1s 0.3s both;
+  }
+  .hero-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 900;
+    line-height: 1;
+    color: var(--cream);
+    text-shadow: 0 0 60px rgba(255,107,26,0.4), 0 4px 20px rgba(0,0,0,0.8);
+    animation: fadeUp 1s 0.5s both;
+    margin-bottom: 6px;
+  }
+  .hero-title .fire-word {
+    color: var(--fire);
+    display: block;
+    filter: drop-shadow(0 0 20px rgba(255,107,26,0.6));
+  }
+  .hero-sub {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.85rem, 2vw, 1.15rem);
+    letter-spacing: 6px;
+    color: var(--gold-light);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    animation: fadeUp 1s 0.7s both;
+  }
+  .hero-tagline {
+    font-size: 1.05rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-bottom: 50px;
+    animation: fadeUp 1s 0.9s both;
+  }
+  .hero-btns {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp 1s 1.1s both;
+  }
+  .btn-primary {
+    background: var(--fire);
+    color: #fff;
+    padding: 16px 42px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.5s;
+  }
+  .btn-primary:hover::before { transform: translateX(100%); }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 40px rgba(255,107,26,0.4); }
+  .btn-outline {
+    padding: 16px 42px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--gold-light);
+    border: 1px solid var(--gold);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.3s;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  }
+  .btn-outline:hover {
+    background: rgba(201,150,58,0.1);
+    border-color: var(--gold-light);
+    color: #fff;
+    transform: translateY(-3px);
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 36px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0.5;
+    animation: fadeUp 1s 1.5s both;
+  }
+  .scroll-hint span { font-size: 0.65rem; letter-spacing: 3px; color: var(--muted); }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollDrop 1.5s ease-in-out infinite;
+  }
+  @keyframes scrollDrop {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* ─── DIVIDER ─── */
+  .fire-divider {
+    position: relative;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), var(--fire), var(--gold), transparent);
+    margin: 0;
+    overflow: visible;
+  }
+  .fire-divider::before {
+    content: '🔥';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+
+  /* ─── SECTIONS ─── */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 100px 60px;
+  }
+  .section-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 5px;
+    color: var(--fire);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: block;
+  }
+  .section-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700;
+    color: var(--cream);
+    line-height: 1.2;
+    margin-bottom: 20px;
+  }
+  .section-title em {
+    font-style: normal;
+    color: var(--gold-light);
+  }
+  .section-desc {
+    font-size: 1rem;
+    color: var(--muted);
+    line-height: 1.85;
+    max-width: 560px;
+  }
+
+  /* ─── ABOUT ─── */
+  #about {
+    background: var(--bg2);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .about-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .about-ring {
+    width: 340px; height: 340px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,150,58,0.2);
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    animation: slowSpin 20s linear infinite;
+  }
+  .about-ring::before {
+    content: '';
+    position: absolute; inset: 16px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,107,26,0.15);
+  }
+  @keyframes slowSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .about-ring-dot {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--fire);
+    top: -4px; left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 0 12px var(--fire);
+  }
+  .about-center {
+    animation: slowSpin 20s linear infinite reverse;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .about-fire-icon { font-size: 4rem; filter: drop-shadow(0 0 20px rgba(255,107,26,0.6)); }
+  .about-center-text {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-align: center;
+  }
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 40px;
+  }
+  .stat-card {
+    background: rgba(255,107,26,0.06);
+    border: 1px solid rgba(201,150,58,0.15);
+    padding: 24px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, var(--fire), var(--gold));
+    transform: scaleX(0);
+    transition: transform 0.4s;
+    transform-origin: left;
+  }
+  .stat-card:hover::before { transform: scaleX(1); }
+  .stat-card:hover { background: rgba(255,107,26,0.1); transform: translateY(-4px); }
+  .stat-num {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 2.4rem;
+    color: var(--fire);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* ─── SERVICES ─── */
+  #services { background: var(--bg); text-align: center; }
+  .services-header { margin-bottom: 70px; }
+  .services-header .section-desc { margin: 0 auto; }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .service-card {
+    background: linear-gradient(160deg, rgba(26,18,8,0.8), rgba(16,12,6,0.9));
+    border: 1px solid rgba(201,150,58,0.12);
+    padding: 48px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.5s;
+    cursor: default;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--ember), var(--fire), var(--gold));
+    transform: scaleX(0);
+    transition: transform 0.5s;
+    transform-origin: left;
+  }
+  .service-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, rgba(255,107,26,0.08), transparent 70%);
+    transition: opacity 0.4s;
+    opacity: 0;
+  }
+  .service-card:hover { transform: translateY(-8px); border-color: rgba(255,107,26,0.3); box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(255,107,26,0.08); }
+  .service-card:hover::before { transform: scaleX(1); }
+  .service-card:hover::after { opacity: 1; }
+  .service-icon {
+    font-size: 2.8rem;
+    margin-bottom: 24px;
+    display: block;
+    filter: drop-shadow(0 0 10px rgba(255,107,26,0.3));
+    transition: transform 0.4s;
+  }
+  .service-card:hover .service-icon { transform: scale(1.15) rotate(-5deg); }
+  .service-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+  }
+  .service-text { font-size: 0.9rem; color: var(--muted); line-height: 1.8; }
+  .service-tag {
+    display: inline-block;
+    margin-top: 20px;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: var(--fire);
+    border: 1px solid rgba(255,107,26,0.3);
+    padding: 5px 14px;
+  }
+
+  /* ─── MENU HIGHLIGHT ─── */
+  #menu {
+    background: linear-gradient(to bottom, var(--bg), var(--bg3), var(--bg));
+    text-align: center;
+  }
+  .menu-intro { margin-bottom: 60px; }
+  .menu-intro .section-desc { margin: 0 auto; }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    max-width: 1100px;
+    margin: 0 auto 60px;
+  }
+  .menu-item {
+    position: relative;
+    overflow: hidden;
+    background: rgba(26,18,8,0.7);
+    border: 1px solid rgba(201,150,58,0.12);
+    padding: 36px 20px 28px;
+    transition: all 0.4s;
+  }
+  .menu-item:hover { transform: translateY(-6px) scale(1.02); border-color: rgba(255,107,26,0.4); background: rgba(255,107,26,0.08); }
+  .menu-emoji { font-size: 3rem; margin-bottom: 16px; display: block; }
+  .menu-name { font-family: 'Cinzel', serif; font-size: 0.9rem; color: var(--cream); margin-bottom: 8px; letter-spacing: 1px; }
+  .menu-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+  .menu-corner {
+    position: absolute;
+    top: 10px; right: 10px;
+    width: 20px; height: 20px;
+    border-top: 2px solid var(--gold);
+    border-right: 2px solid var(--gold);
+    transition: all 0.3s;
+  }
+  .menu-item:hover .menu-corner { width: 30px; height: 30px; border-color: var(--fire); }
+
+  /* ─── EVENTS ─── */
+  #events {
+    background: var(--bg2);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .events-list { display: flex; flex-direction: column; gap: 20px; margin-top: 40px; }
+  .event-item {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 24px;
+    background: rgba(255,107,26,0.04);
+    border-left: 2px solid var(--fire);
+    transition: all 0.3s;
+  }
+  .event-item:hover { background: rgba(255,107,26,0.1); padding-left: 32px; }
+  .event-icon { font-size: 2rem; flex-shrink: 0; }
+  .event-name { font-family: 'Cinzel', serif; font-size: 0.95rem; color: var(--cream); margin-bottom: 6px; letter-spacing: 1px; }
+  .event-text { font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+  .events-visual {
+    position: relative;
+    height: 500px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .event-circle {
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,107,26,0.15) 0%, rgba(255,60,0,0.05) 50%, transparent 70%);
+    border: 1px solid rgba(255,107,26,0.2);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    animation: glowPulse 4s ease-in-out infinite;
+  }
+  .event-center-text {
+    text-align: center;
+    z-index: 2;
+  }
+  .event-center-text span {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.3rem;
+    color: var(--gold-light);
+    display: block;
+    line-height: 1.6;
+  }
+  .event-center-text small {
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    color: var(--fire);
+    text-transform: uppercase;
+  }
+  .orbit-dot {
+    position: absolute;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--fire);
+    box-shadow: 0 0 15px var(--fire);
+  }
+  .orbit-dot:nth-child(2) { top: -6px; left: 50%; animation: orbitPulse 2s 0s infinite; }
+  .orbit-dot:nth-child(3) { top: 50%; right: -6px; animation: orbitPulse 2s 0.5s infinite; }
+  .orbit-dot:nth-child(4) { bottom: -6px; left: 50%; animation: orbitPulse 2s 1s infinite; }
+  .orbit-dot:nth-child(5) { top: 50%; left: -6px; animation: orbitPulse 2s 1.5s infinite; }
+  @keyframes orbitPulse { 0%,100% { transform: scale(1); opacity:1; } 50% { transform: scale(1.8); opacity:0.4; } }
+  .floating-tags {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .ftag {
+    position: absolute;
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: var(--gold);
+    border: 1px solid rgba(201,150,58,0.3);
+    padding: 6px 14px;
+    background: rgba(8,6,3,0.8);
+    animation: floatTag 3s ease-in-out infinite;
+  }
+  .ftag:nth-child(1) { top: 15%; left: 0; animation-delay: 0s; }
+  .ftag:nth-child(2) { top: 30%; right: 0; animation-delay: 0.8s; }
+  .ftag:nth-child(3) { bottom: 30%; left: 5%; animation-delay: 1.6s; }
+  .ftag:nth-child(4) { bottom: 15%; right: 5%; animation-delay: 2.4s; }
+  @keyframes floatTag {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  /* ─── PROCESS ─── */
+  #process { background: var(--bg); text-align: center; }
+  .process-steps {
+    display: flex;
+    gap: 0;
+    max-width: 900px;
+    margin: 60px auto 0;
+    position: relative;
+  }
+  .process-steps::before {
+    content: '';
+    position: absolute;
+    top: 36px; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 0 20px;
+    position: relative;
+  }
+  .step-num {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--bg2);
+    border: 2px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.4rem;
+    color: var(--gold-light);
+    position: relative;
+    z-index: 2;
+    transition: all 0.4s;
+  }
+  .step:hover .step-num { background: var(--fire); border-color: var(--fire); color: #fff; transform: scale(1.1); box-shadow: 0 0 30px rgba(255,107,26,0.4); }
+  .step-title { font-family: 'Cinzel', serif; font-size: 0.9rem; color: var(--cream); letter-spacing: 1px; }
+  .step-text { font-size: 0.82rem; color: var(--muted); line-height: 1.7; }
+
+  /* ─── TESTIMONIALS ─── */
+  #testimonials {
+    background: var(--bg3);
+    text-align: center;
+  }
+  .testimonials-header { margin-bottom: 60px; }
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .testimonial-card {
+    background: rgba(8,6,3,0.6);
+    border: 1px solid rgba(201,150,58,0.12);
+    padding: 36px 28px;
+    text-align: left;
+    position: relative;
+    transition: all 0.4s;
+  }
+  .testimonial-card:hover { transform: translateY(-6px); border-color: rgba(255,107,26,0.3); }
+  .quote-mark {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 4rem;
+    color: var(--fire);
+    opacity: 0.2;
+    line-height: 1;
+    margin-bottom: -10px;
+  }
+  .testimonial-text { font-size: 0.9rem; color: var(--text); line-height: 1.85; font-style: italic; margin-bottom: 24px; }
+  .testimonial-author { display: flex; align-items: center; gap: 14px; }
+  .author-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--fire), var(--gold));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    color: #fff;
+    font-size: 1rem;
+  }
+  .author-name { font-family: 'Cinzel', serif; font-size: 0.85rem; color: var(--cream); margin-bottom: 3px; }
+  .author-role { font-size: 0.72rem; color: var(--muted); letter-spacing: 1px; }
+  .stars { color: var(--gold); font-size: 0.85rem; margin-bottom: 12px; letter-spacing: 2px; }
+
+  /* ─── CONTACT ─── */
+  #contact {
+    background: var(--bg2);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .contact-info { padding-top: 10px; }
+  .contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 32px;
+    padding: 20px;
+    border: 1px solid rgba(201,150,58,0.1);
+    transition: all 0.3s;
+  }
+  .contact-item:hover { border-color: rgba(255,107,26,0.4); background: rgba(255,107,26,0.05); }
+  .contact-icon {
+    width: 50px; height: 50px; flex-shrink: 0;
+    border: 1px solid rgba(255,107,26,0.3);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    background: rgba(255,107,26,0.08);
+  }
+  .contact-label { font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 2px; color: var(--fire); margin-bottom: 6px; }
+  .contact-value { font-size: 1rem; color: var(--cream); font-weight: 700; }
+  .contact-value a { color: var(--cream); text-decoration: none; transition: color 0.3s; }
+  .contact-value a:hover { color: var(--gold-light); }
+  .contact-form { display: flex; flex-direction: column; gap: 18px; }
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-label { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 3px; color: var(--gold); text-transform: uppercase; }
+  .form-input, .form-textarea {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(201,150,58,0.2);
+    color: var(--cream);
+    padding: 14px 18px;
+    font-family: 'Lato', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.3s, background 0.3s;
+    width: 100%;
+  }
+  .form-input:focus, .form-textarea:focus {
+    border-color: var(--fire);
+    background: rgba(255,107,26,0.05);
+  }
+  .form-textarea { resize: vertical; min-height: 120px; }
+  .form-input::placeholder, .form-textarea::placeholder { color: var(--muted); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .wa-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #25D366;
+    color: #fff;
+    padding: 16px 36px;
+    text-decoration: none;
+    font-family: 'Cinzel', serif;
+    font-size: 0.78rem;
+    letter-spacing: 2px;
+    font-weight: 700;
+    transition: all 0.3s;
+    margin-top: 10px;
+  }
+  .wa-btn:hover { background: #1ebe5d; transform: translateY(-3px); box-shadow: 0 10px 30px rgba(37,211,102,0.3); }
+  .wa-icon { font-size: 1.3rem; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--bg);
+    border-top: 1px solid rgba(201,150,58,0.12);
+    padding: 60px;
+    position: relative; z-index: 1;
+  }
+  .footer-inner {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 60px;
+    max-width: 1100px;
+    margin: 0 auto 50px;
+  }
+  .footer-brand .brand-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.5rem;
+    color: var(--gold-light);
+    margin-bottom: 6px;
+  }
+  .footer-brand .brand-name span { color: var(--fire); }
+  .footer-brand p { font-size: 0.88rem; color: var(--muted); line-height: 1.8; margin-top: 16px; max-width: 300px; }
+  .footer-col h4 { font-family: 'Cinzel', serif; font-size: 0.75rem; letter-spacing: 3px; color: var(--gold); text-transform: uppercase; margin-bottom: 20px; }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .footer-col ul li a { font-size: 0.88rem; color: var(--muted); text-decoration: none; transition: color 0.3s; letter-spacing: 0.5px; }
+  .footer-col ul li a:hover { color: var(--cream); }
+  .footer-bottom {
+    border-top: 1px solid rgba(201,150,58,0.08);
+    padding-top: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .footer-copy { font-size: 0.78rem; color: var(--muted); letter-spacing: 1px; }
+  .footer-tagline { font-family: 'Cinzel', serif; font-size: 0.7rem; color: var(--fire); letter-spacing: 3px; }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal-right { opacity: 0; transform: translateX(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal-left.visible, .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+  /* ─── MOBILE MENU ─── */
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(8,6,3,0.98);
+    z-index: 999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.8rem;
+    color: var(--cream);
+    text-decoration: none;
+    letter-spacing: 3px;
+    transition: color 0.3s;
+  }
+  .mobile-menu a:hover { color: var(--fire); }
+  .mobile-close {
+    position: absolute;
+    top: 24px; right: 24px;
+    font-size: 2rem;
+    color: var(--gold);
+    cursor: pointer;
+    background: none;
+    border: none;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    section { padding: 70px 24px; }
+    #about, #events, #contact { grid-template-columns: 1fr; gap: 40px; }
+    .about-visual, .events-visual { display: none; }
+    .services-grid { grid-template-columns: 1fr; }
+    .menu-grid { grid-template-columns: 1fr 1fr; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .process-steps { flex-direction: column; gap: 40px; }
+    .process-steps::before { display: none; }
+    .footer-inner { grid-template-columns: 1fr; gap: 40px; }
+    .footer-bottom { flex-direction: column; gap: 16px; text-align: center; }
+    .form-row { grid-template-columns: 1fr; }
+    footer { padding: 50px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- EMBER CANVAS -->
+<canvas id="emberCanvas"></canvas>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" onclick="toggleMenu()">✕</button>
+  <a href="#about" onclick="toggleMenu()">About</a>
+  <a href="#services" onclick="toggleMenu()">Services</a>
+  <a href="#menu" onclick="toggleMenu()">Menu</a>
+  <a href="#events" onclick="toggleMenu()">Events</a>
+  <a href="#contact" onclick="toggleMenu()">Contact</a>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">BONFIRE <span>✦</span> FOOD COURT</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#events">Events</a></li>
+    <li><a href="#contact" class="nav-cta">Book Now</a></li>
+  </ul>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <span class="hero-badge">★ Premium Food & Events ★</span>
+    <h1 class="hero-title">
+      <span>WHERE</span>
+      <span class="fire-word">FIRE</span>
+      <span>MEETS FEAST</span>
+    </h1>
+    <p class="hero-sub">Bonfire Food Court</p>
+    <p class="hero-tagline">Extraordinary food · Unforgettable events · Memories that last forever</p>
+    <div class="hero-btns">
+      <a href="#menu" class="btn-primary">Explore Menu</a>
+      <a href="#contact" class="btn-outline">Book Your Event</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>SCROLL</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<div class="fire-divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-visual reveal-left">
+    <div class="about-ring">
+      <div class="about-ring-dot"></div>
+      <div class="about-center">
+        <div class="about-fire-icon">🔥</div>
+        <div class="about-center-text">BONFIRE<br>FOOD COURT</div>
+      </div>
+    </div>
+  </div>
+  <div class="reveal-right">
+    <span class="section-label">✦ Our Story</span>
+    <h2 class="section-title">Where Every <em>Bite</em><br>Ignites Your Soul</h2>
+    <p class="section-desc">
+      We're not just a food court — we're a full experience. At Bonfire, we craft
+      every dish with passion and every event with precision. From intimate family
+      gatherings to grand celebrations, we bring the warmth of fire to your table.
+    </p>
+    <div class="about-stats">
+      <div class="stat-card reveal">
+        <span class="stat-num">500+</span>
+        <span class="stat-label">Events Hosted</span>
+      </div>
+      <div class="stat-card reveal">
+        <span class="stat-num">10K+</span>
+        <span class="stat-label">Happy Guests</span>
+      </div>
+      <div class="stat-card reveal">
+        <span class="stat-num">100%</span>
+        <span class="stat-label">Fresh Ingredients</span>
+      </div>
+      <div class="stat-card reveal">
+        <span class="stat-num">5★</span>
+        <span class="stat-label">Rated Service</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="fire-divider"></div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-header">
+    <span class="section-label">✦ What We Offer</span>
+    <h2 class="section-title">Crafted With <em>Fire</em>,<br>Served With Love</h2>
+    <p class="section-desc">From sizzling menus to seamless event management — we handle everything so you can simply enjoy.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <span class="service-icon">🍽️</span>
+      <div class="service-name">Premium Catering</div>
+      <p class="service-text">Curated menus with fresh ingredients, cooked live. We bring the restaurant experience right to your event location.</p>
+      <span class="service-tag">FOOD · CATERING</span>
+    </div>
+    <div class="service-card reveal">
+      <span class="service-icon">🎪</span>
+      <div class="service-name">Event Management</div>
+      <p class="service-text">End-to-end event planning and execution. Decor, logistics, hospitality — we manage it all with flawless precision.</p>
+      <span class="service-tag">EVENTS · PLANNING</span>
+    </div>
+    <div class="service-card reveal">
+      <span class="service-icon">🎂</span>
+      <div class="service-name">Special Occasions</div>
+      <p class="service-text">Birthdays, anniversaries, weddings, corporate events — every occasion deserves a touch of fire and a lot of joy.</p>
+      <span class="service-tag">CELEBRATIONS · MEMORIES</span>
+    </div>
+  </div>
+</section>
+
+<div class="fire-divider"></div>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="menu-intro">
+    <span class="section-label">✦ Taste the Fire</span>
+    <h2 class="section-title">Our <em>Signature</em> Dishes</h2>
+    <p class="section-desc">Every dish is a masterpiece — crafted from the finest ingredients with bold flavors that ignite your senses.</p>
+  </div>
+  <div class="menu-grid">
+    <div class="menu-item reveal">
+      <div class="menu-corner"></div>
+      <span class="menu-emoji">🍖</span>
+      <div class="menu-name">Smoky BBQ Platter</div>
+      <p class="menu-desc">Slow-cooked, fire-kissed meats with house-made sauces</p>
+    </div>
+    <div class="menu-item reveal">
+      <div class="menu-corner"></div>
+      <span class="menu-emoji">🍛</span>
+      <div class="menu-name">Bonfire Biryani</div>
+      <p class="menu-desc">Aromatic basmati, saffron, and secret spice masala</p>
+    </div>
+    <div class="menu-item reveal">
+      <div class="menu-corner"></div>
+      <span class="menu-emoji">🥗</span>
+      <div class="menu-name">Garden Fresh Salads</div>
+      <p class="menu-desc">Crisp seasonal greens with signature flame-grilled elements</p>
+    </div>
+    <div class="menu-item reveal">
+      <div class="menu-corner"></div>
+      <span class="menu-emoji">🍰</span>
+      <div class="menu-name">Artisan Desserts</div>
+      <p class="menu-desc">Decadent sweets crafted fresh for every occasion</p>
+    </div>
+    <div class="menu-item reveal">
+      <div class="menu-corner"></div>
+      <span class="menu-emoji">🍹</span>
+      <div class="menu-name">Signature Drinks</div>
+      <p class="menu-desc">Fresh mocktails and beverages, chilled to perfection</p>
+    </div>
+    <div class="menu-item reveal">
+      <div class="menu-corner"></div>
+      <span class="menu-emoji">🥘</span>
+      <div class="menu-name">Live Food Stations</div>
+      <p class="menu-desc">Interactive live cooking stations for your events</p>
+    </div>
+    <div class="menu-item reveal">
+      <div class="menu-corner"></div>
+      <span class="menu-emoji">🫓</span>
+      <div class="menu-name">Tandoor Specials</div>
+      <p class="menu-desc">Freshly baked naans & breads from our signature tandoor</p>
+    </div>
+    <div class="menu-item reveal">
+      <div class="menu-corner"></div>
+      <span class="menu-emoji">🍡</span>
+      <div class="menu-name">Chaat & Street Bites</div>
+      <p class="menu-desc">Classic Indian street flavors elevated to gourmet style</p>
+    </div>
+  </div>
+  <a href="#contact" class="btn-primary" style="display:inline-block; margin-top:10px;">Request Full Menu</a>
+</section>
+
+<div class="fire-divider"></div>
+
+<!-- EVENTS -->
+<section id="events">
+  <div class="reveal-left">
+    <span class="section-label">✦ Make It Memorable</span>
+    <h2 class="section-title">Your Event,<br><em>Perfectly Lit</em></h2>
+    <p class="section-desc">We don't just manage events — we craft experiences. Tell us your dream, and we'll make it unforgettable.</p>
+    <div class="events-list">
+      <div class="event-item reveal">
+        <span class="event-icon">💍</span>
+        <div>
+          <div class="event-name">Weddings & Receptions</div>
+          <p class="event-text">Lavish setups, royal catering, and seamless coordination for your most special day.</p>
+        </div>
+      </div>
+      <div class="event-item reveal">
+        <span class="event-icon">🎂</span>
+        <div>
+          <div class="event-name">Birthday Celebrations</div>
+          <p class="event-text">Themed decorations, custom menus, and fun setups for any age group.</p>
+        </div>
+      </div>
+      <div class="event-item reveal">
+        <span class="event-icon">🏢</span>
+        <div>
+          <div class="event-name">Corporate Events</div>
+          <p class="event-text">Professional catering and event management for conferences, parties, and team events.</p>
+        </div>
+      </div>
+      <div class="event-item reveal">
+        <span class="event-icon">🎊</span>
+        <div>
+          <div class="event-name">Festive Gatherings</div>
+          <p class="event-text">Make every festival bigger and better — with authentic flavors and vibrant decor.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="events-visual reveal-right">
+    <div class="floating-tags">
+      <div class="ftag">WEDDING</div>
+      <div class="ftag">BIRTHDAY</div>
+      <div class="ftag">CORPORATE</div>
+      <div class="ftag">FESTIVAL</div>
+    </div>
+    <div class="event-circle">
+      <div class="orbit-dot"></div>
+      <div class="orbit-dot"></div>
+      <div class="orbit-dot"></div>
+      <div class="orbit-dot"></div>
+      <div class="event-center-text">
+        <small>We Create</small>
+        <span>Unforgettable<br>Moments</span>
+        <small>With You</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="fire-divider"></div>
+
+<!-- PROCESS -->
+<section id="process">
+  <div style="text-align:center">
+    <span class="section-label">✦ How It Works</span>
+    <h2 class="section-title">From Idea to <em>Experience</em></h2>
+  </div>
+  <div class="process-steps">
+    <div class="step reveal">
+      <div class="step-num">01</div>
+      <div class="step-title">Share Your Vision</div>
+      <p class="step-text">Tell us about your event, guest count, preferences, and budget. Every detail matters.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">02</div>
+      <div class="step-title">We Plan It</div>
+      <p class="step-text">Our team crafts a custom menu and event proposal tailored exactly for you.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">03</div>
+      <div class="step-title">Confirm & Relax</div>
+      <p class="step-text">Approve the plan, and leave the rest to us. We handle every detail.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">04</div>
+      <div class="step-title">Enjoy the Magic</div>
+      <p class="step-text">Show up, experience the warmth of Bonfire, and create memories forever.</p>
+    </div>
+  </div>
+</section>
+
+<div class="fire-divider"></div>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="testimonials-header">
+    <span class="section-label">✦ What People Say</span>
+    <h2 class="section-title">Voices of <em>Satisfaction</em></h2>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testimonial-card reveal">
+      <div class="stars">★★★★★</div>
+      <div class="quote-mark">"</div>
+      <p class="testimonial-text">Bonfire made our wedding reception absolutely magical. The food was extraordinary and the event management was seamless. Every guest was blown away!</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">P</div>
+        <div>
+          <div class="author-name">Priya Sharma</div>
+          <div class="author-role">Wedding Client</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal">
+      <div class="stars">★★★★★</div>
+      <div class="quote-mark">"</div>
+      <p class="testimonial-text">The BBQ platters and live stations at our corporate event were a massive hit. Professional, punctual, and absolutely delicious. Will hire again!</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">R</div>
+        <div>
+          <div class="author-name">Rahul Mehta</div>
+          <div class="author-role">Corporate Client</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal">
+      <div class="stars">★★★★★</div>
+      <div class="quote-mark">"</div>
+      <p class="testimonial-text">My daughter's birthday was like a dream. Beautiful decor, amazing food, and the team took care of everything. Bonfire is simply the best!</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">A</div>
+        <div>
+          <div class="author-name">Anita Verma</div>
+          <div class="author-role">Birthday Event Client</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="fire-divider"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-info reveal-left">
+    <span class="section-label">✦ Get In Touch</span>
+    <h2 class="section-title">Let's Create<br>Something <em>Magical</em></h2>
+    <p class="section-desc" style="margin-bottom:40px;">Ready to make your event unforgettable? Reach out and we'll get back to you within 24 hours.</p>
+
+    <div class="contact-item">
+      <div class="contact-icon">📞</div>
+      <div>
+        <div class="contact-label">Phone</div>
+        <div class="contact-value"><a href="tel:8391911789">+91 8391911789</a></div>
+      </div>
+    </div>
+    <div class="contact-item">
+      <div class="contact-icon">💬</div>
+      <div>
+        <div class="contact-label">WhatsApp</div>
+        <div class="contact-value"><a href="https://wa.me/918391911789" target="_blank">+91 8391911789</a></div>
+      </div>
+    </div>
+    <div class="contact-item">
+      <div class="contact-icon">✉️</div>
+      <div>
+        <div class="contact-label">Email</div>
+        <div class="contact-value"><a href="mailto:bonfire30122020@gmail.com">bonfire30122020@gmail.com</a></div>
+      </div>
+    </div>
+
+    <a href="https://wa.me/918391911789?text=Hi%20Bonfire!%20I%27d%20like%20to%20book%20an%20event." target="_blank" class="wa-btn">
+      <span class="wa-icon">💬</span>
+      CHAT ON WHATSAPP
+    </a>
+  </div>
+
+  <div class="reveal-right">
+    <span class="section-label">✦ Book an Event</span>
+    <div class="contact-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Your Name</label>
+          <input type="text" class="form-input" placeholder="Full Name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input type="tel" class="form-input" placeholder="+91 XXXXX XXXXX">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-input" placeholder="your@email.com">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Event Type</label>
+          <input type="text" class="form-input" placeholder="Wedding / Birthday / Corporate…">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Event Date</label>
+          <input type="date" class="form-input" style="color-scheme:dark">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tell Us More</label>
+        <textarea class="form-textarea" placeholder="Guest count, special requirements, venue preferences…"></textarea>
+      </div>
+      <button class="btn-primary" onclick="sendEnquiry()" style="width:100%; border:none; font-size:0.85rem; padding:18px">
+        🔥 SEND ENQUIRY
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="brand-name">BONFIRE <span>✦</span> FOOD COURT</div>
+      <div style="color:var(--fire); font-size:0.7rem; letter-spacing:3px;">WHERE EVERY BITE IGNITES</div>
+      <p>We bring warmth, flavor, and joy to every occasion. From your plate to your heart — this is Bonfire.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#services">Our Services</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#events">Events</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#services">Premium Catering</a></li>
+        <li><a href="#events">Wedding Events</a></li>
+        <li><a href="#events">Birthday Parties</a></li>
+        <li><a href="#events">Corporate Events</a></li>
+        <li><a href="#contact">Book Now</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2024 Bonfire Food Court. All rights reserved.</div>
+    <div class="footer-tagline">CRAFTED WITH FIRE & PASSION</div>
+  </div>
+</footer>
+
+<script>
+// ─── EMBER PARTICLES ───
+const canvas = document.getElementById('emberCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+const embers = [];
+const EMBER_COUNT = 55;
+
+class Ember {
+  constructor() { this.reset(true); }
+  reset(init = false) {
+    this.x = Math.random() * canvas.width;
+    this.y = init ? Math.random() * canvas.height : canvas.height + 10;
+    this.size = Math.random() * 3 + 0.5;
+    this.speedY = -(Math.random() * 1.2 + 0.4);
+    this.speedX = (Math.random() - 0.5) * 0.6;
+    this.life = 0;
+    this.maxLife = Math.random() * 200 + 100;
+    this.hue = Math.random() * 30 + 10;
+  }
+  update() {
+    this.x += this.speedX + Math.sin(this.life * 0.03) * 0.4;
+    this.y += this.speedY;
+    this.life++;
+    if (this.life > this.maxLife || this.y < -20) this.reset();
+  }
+  draw() {
+    const alpha = Math.sin((this.life / this.maxLife) * Math.PI) * 0.7;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = `hsla(${this.hue}, 100%, 60%, ${alpha})`;
+    ctx.fill();
+    ctx.shadowBlur = 6;
+    ctx.shadowColor = `hsla(${this.hue}, 100%, 60%, 0.5)`;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+}
+
+for (let i = 0; i < EMBER_COUNT; i++) embers.push(new Ember());
+
+function animateEmbers() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  embers.forEach(e => { e.update(); e.draw(); });
+  requestAnimationFrame(animateEmbers);
+}
+animateEmbers();
+
+// ─── NAV SCROLL ───
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ─── REVEAL ON SCROLL ───
+const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+const revealObs = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), entry.target.dataset.delay || 0);
+    }
+  });
+}, { threshold: 0.12 });
+
+revealEls.forEach((el, i) => {
+  el.dataset.delay = (i % 4) * 120;
+  revealObs.observe(el);
+});
+
+// ─── MOBILE MENU ───
+function toggleMenu() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+
+// ─── FORM ENQUIRY ───
+function sendEnquiry() {
+  const name = document.querySelector('.contact-form .form-input').value;
+  const msg = name ? `Hi Bonfire! I'm ${name} and I'd like to enquire about booking an event.` :
+    "Hi Bonfire! I'd like to enquire about booking an event.";
+  window.open(`https://wa.me/918391911789?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// ─── SMOOTH NAV ───
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+</script>
+</body>
+</html>
